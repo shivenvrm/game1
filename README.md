@@ -82,6 +82,239 @@ You've successfully run and modified your React Native App. :partying_face:
 - If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
 - If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
 
+# ADB Commands for React Native Android Development
+
+Android Debug Bridge (ADB) is essential for React Native Android development. Here are the most useful commands:
+
+## Device Management
+
+```sh
+# List all connected devices
+adb devices
+
+# List devices with device names and states
+adb devices -l
+
+# Connect to a device via IP (requires USB connection first)
+adb connect <device_ip>:<port>
+
+# Disconnect from a wireless device
+adb disconnect <device_ip>:<port>
+
+# Restart ADB server
+adb kill-server
+adb start-server
+
+# Get device serial number
+adb get-serialno
+```
+
+## App Management
+
+```sh
+# Install an APK
+adb install <path_to_apk>
+
+# Install APK from split APKs
+adb install-multiple <apk1> <apk2> ...
+
+# Uninstall an app
+adb uninstall <package_name>
+
+# Clear app data
+adb shell pm clear <package_name>
+
+# List installed packages
+adb shell pm list packages
+
+# List system packages
+adb shell pm list packages -s
+
+# List third-party packages
+adb shell pm packages -3
+
+# Get app info (version code, version name, installer)
+adb shell dumpsys package <package_name>
+
+# Grant permission to an app
+adb shell pm grant <package_name> <permission>
+
+# Revoke permission from an app
+adb shell pm revoke <package_name> <permission>
+```
+
+## Debugging and Logging
+
+```sh
+# View real-time device logs (logcat)
+adb logcat
+
+# Clear logs
+adb logcat -c
+
+# View logs with filters (example: React Native warnings)
+adb logcat | grep ReactNativeJS
+
+# View logs with specific tag
+adb logcat *:S <tag>:V
+
+# Save logs to file
+adb logcat > logfile.txt
+
+# View logs for specific package
+adb logcat --pid=$(adb shell pidof <package_name>)
+
+# View only errors and warnings
+adb logcat *:S E:V W:V
+
+# Monitor battery usage
+adb shell dumpsys battery
+
+# Check performance stats
+adb shell dumpsys meminfo <package_name>
+```
+
+## File Management
+
+```sh
+# Push file to device
+adb push <local_path> <device_path>
+
+# Pull file from device
+adb pull <device_path> <local_path>
+
+# List files on device
+adb shell ls <device_path>
+
+# Remove file from device
+adb shell rm <device_path>
+
+# Create directory on device
+adb shell mkdir <device_path>
+
+# Change file permissions
+adb shell chmod 755 <device_path>
+```
+
+## Shell and System Commands
+
+```sh
+# Execute shell command on device
+adb shell <command>
+
+# Start activity
+adb shell am start -n <package_name>/<activity_name>
+
+# Restart app
+adb shell am force-stop <package_name>
+adb shell am start -n <package_name>/<activity_name>
+
+# View running processes
+adb shell ps
+
+# Check device info
+adb shell getprop
+
+# Get specific device property
+adb shell getprop ro.build.version.release  # Android version
+
+# Set device property
+adb shell setprop <property_name> <value>
+
+# Screenshot
+adb shell screencap -p /sdcard/screenshot.png
+adb pull /sdcard/screenshot.png
+
+# Record screen
+adb shell screenrecord /sdcard/recording.mp4
+
+# Open Android settings
+adb shell am start -a android.settings.SETTINGS
+```
+
+## React Native Specific Commands
+
+```sh
+# Start Metro bundler and build APK
+npm run android
+
+# Start Metro bundler only
+npm start
+
+# Build release APK
+cd android && ./gradlew assembleRelease
+
+# Build debug APK
+cd android && ./gradlew assembleDebug
+
+# Install debug APK to device
+cd android && ./gradlew installDebug
+
+# Open React Native developer menu (when app is running)
+# Press Ctrl+M (Windows/Linux) or Cmd+M (macOS) on emulator/simulator
+
+# Reload JS (in app)
+# Press R twice or select "Reload" from developer menu
+
+# Open React Native debugger
+adb shell input keyevent 82  # Opens menu on device
+
+# Clear Metro bundler cache
+npm start -- --reset-cache
+
+# Clear Android build cache
+cd android && ./gradlew clean
+```
+
+## Performance and Diagnostics
+
+```sh
+# Monitor network traffic
+adb shell tcpdump -i any -p -s 0 -w /sdcard/capture.pcap
+
+# Check CPU usage
+adb shell top
+
+# Monitor frame rates (useful for performance)
+adb shell dumpsys framestats <package_name>
+
+# Check if app is using 64-bit architecture
+adb shell getprop ro.product.cpu.abilist
+
+# View ANR (Application Not Responding) and crash logs
+adb logcat | grep -E "(ANR|FATAL|crash)"
+
+# Get build fingerprint
+adb shell getprop ro.build.fingerprint
+
+# Check available storage
+adb shell df /data
+```
+
+## Useful Tips
+
+- **Multiple Devices**: Use `-s <device_serial>` flag with any adb command to target a specific device
+  ```sh
+  adb -s <device_serial> install app.apk
+  ```
+
+- **Forwarding Ports**: Forward device ports to local machine
+  ```sh
+  adb forward tcp:8081 tcp:8081  # For Metro bundler
+  adb forward tcp:8081 tcp:8081
+  ```
+
+- **Wireless Debugging** (Android 11+):
+  ```sh
+  adb pair <device_ip>:<port> --code <pairing_code>
+  adb connect <device_ip>:<port>
+  ```
+
+- **Reverse Port Forwarding**: Forward local ports to device
+  ```sh
+  adb reverse tcp:8081 tcp:8081
+  ```
+
 # Troubleshooting
 
 If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
